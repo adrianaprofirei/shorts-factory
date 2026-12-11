@@ -52,18 +52,18 @@ def call_claude(system: str, user: str, model: str, max_tokens: int = 16000,
                     if block.get("type") == "text"
                 )
                 if data.get("stop_reason") == "max_tokens":
-                    raise LLMError("Raspunsul a fost taiat (max_tokens). Mareste llm.max_tokens in config.yaml.")
+                    raise LLMError("The reply was cut off (max_tokens). Raise llm.max_tokens in config.yaml.")
                 if not text.strip():
-                    raise LLMError(f"Raspuns gol de la model: {json.dumps(data)[:500]}")
+                    raise LLMError(f"Empty reply from the model: {json.dumps(data)[:500]}")
                 return text
             if r.status_code in (429, 500, 502, 503, 504, 529):
                 last_err = LLMError(f"HTTP {r.status_code}: {r.text[:300]}")
             else:
                 raise LLMError(f"HTTP {r.status_code}: {r.text[:1000]}")
         wait = 2 ** attempt * 3
-        print(f"  ... API ocupat, reincerc in {wait}s ({last_err})")
+        print(f"  ... API busy, retrying in {wait}s ({last_err})")
         time.sleep(wait)
-    raise LLMError(f"Claude API a esuat dupa {retries + 1} incercari: {last_err}")
+    raise LLMError(f"Claude API failed after {retries + 1} attempts: {last_err}")
 
 
 def extract_json(text: str) -> dict:
@@ -72,7 +72,7 @@ def extract_json(text: str) -> dict:
     start = cleaned.find("{")
     end = cleaned.rfind("}")
     if start == -1 or end == -1 or end <= start:
-        raise LLMError("Modelul nu a returnat JSON.")
+        raise LLMError("The model did not return JSON.")
     return json.loads(cleaned[start:end + 1])
 
 

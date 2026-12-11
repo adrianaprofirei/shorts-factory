@@ -76,7 +76,7 @@ def assemble(project: Path, shots: list[dict], cfg: dict, out_name: str = "rende
             vf = f"fps={fps},{cover},setsar=1,tpad=stop_mode=clone:stop_duration=10"
             src = ["-i", str(clip)]
         elif still:
-            notes.append(f"{stem}: fara clip, folosesc imaginea cu zoom lent")
+            notes.append(f"{stem}: no clip, using the image with a slow zoom")
             vf = (f"scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
                   f"zoompan=z='1+0.06*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
                   f"d={frames}:s={W}x{H}:fps={fps},setsar=1")
@@ -89,8 +89,8 @@ def assemble(project: Path, shots: list[dict], cfg: dict, out_name: str = "rende
              str(seg)])
         listing.append(f"file '{seg.name}'")
     if missing:
-        raise SystemExit(f"Lipsesc clipuri si imagini pentru: {', '.join(missing)} "
-                         f"(pune-le in {project / 'clips'} sau {project / 'keyframes'}).")
+        raise SystemExit(f"No clip or image for: {', '.join(missing)} "
+                         f"(put them in {project / 'clips'} or {project / 'keyframes'}).")
     (segs / "list.txt").write_text("\n".join(listing) + "\n", encoding="utf-8")
     run(["ffmpeg", "-y", "-hide_banner", "-f", "concat", "-safe", "0", "-i", "list.txt", "-c", "copy",
          str((project / out_name).resolve())], cwd=segs)

@@ -1,43 +1,43 @@
 # =====================================================================
-#  Shorts Factory - configurare
-#  Cheile API NU se pun aici. Pune-le in fisierul .env (vezi .env.example).
+#  Shorts Factory - configuration
+#  API keys do NOT go here. Put them in the .env file (see .env.example).
 # =====================================================================
 
 channel:
-  name: "YOUR_CHANNEL_NAME"        # numele canalului
-  handle: "@yourhandle"            # apare ca watermark discret (optional)
+  name: "YOUR_CHANNEL_NAME"        # the channel name
+  handle: "@yourhandle"            # shown as a discreet watermark (optional)
   language: "en"
 
 # ---------------------------------------------------------------------
-# LLM (Claude API) - idei, scripturi, critic
+# LLM (Claude API) - ideas, scripts, critic
 # ---------------------------------------------------------------------
 llm:
-  model: "claude-sonnet-5-5"      # modelul Sonnet curent; poti pune "claude-opus-5-5" pentru calitate maxima
+  model: "claude-sonnet-5-5"      # the current Sonnet model; set "claude-opus-5-5" for maximum quality
   max_tokens: 16000
-  critic_rounds: 1                 # cate runde de critica + rescriere
+  critic_rounds: 1                 # how many rounds of critique + rewrite
   ideas_per_batch: 15
 
 # ---------------------------------------------------------------------
-# Regulile povestii (le citeste si codul de validare, si promptul)
+# Story rules (read both by the validation code and by the prompt)
 # ---------------------------------------------------------------------
 story:
-  # Calibrat pe naratorul canalului de referinta: ~3.5 cuvinte/secunda, fara pauze -> ~120 cuvinte in 35 s
+  # Calibrated on the reference channel's narrator: ~3.5 words/second, no pauses -> ~120 words in 35 s
   min_words: 100
   max_words: 135
   min_beats: 14
   max_beats: 26
   max_words_per_beat: 9
   max_title_chars: 60
-  # Premise care NU au voie sa apara (ale altor canale + ale tale deja facute).
-  # Fisierul projects/premise_history.jsonl se completeaza automat.
+  # Premises that must NOT appear (other channels' + the ones you have already made).
+  # The file projects/premise_history.jsonl is filled in automatically.
   banned_premises:
     - "anything he points at comes towards him"
     - "he can walk through anything while holding his breath"
     - "everyone is born with a key that opens exactly one lock"
 
 # ---------------------------------------------------------------------
-# Biblioteca de productie: LLM-ul are voie sa foloseasca DOAR ce e aici.
-# Cand builderul iti livreaza decoruri noi, le adaugi in lista.
+# Production library: the LLM may use ONLY what is here.
+# When the builder delivers new sets, add them to the list.
 # ---------------------------------------------------------------------
 library:
   hero:
@@ -71,33 +71,33 @@ library:
              gasp, heartbeat, glass, wind, bell, swoosh_up, slam, creak]
 
 # ---------------------------------------------------------------------
-# Voce (ElevenLabs)
+# Voice (ElevenLabs)
 # ---------------------------------------------------------------------
 voice:
   provider: "elevenlabs"
-  voice_id: "TX3LPaxmHKxFdv7VOQHJ" # Liam (ElevenLabs); alta voce:  python run.py voices
-  model_id: "eleven_multilingual_v2"   # vezi alte modele cu: python run.py models
-  output_format: "mp3_44100_128"   # merge pe orice plan; WAV cere planul Pro
+  voice_id: "TX3LPaxmHKxFdv7VOQHJ" # Liam (ElevenLabs); for another voice:  python run.py voices
+  model_id: "eleven_multilingual_v2"   # list the other models with: python run.py models
+  output_format: "mp3_44100_128"   # works on any plan; WAV needs the Pro plan
   settings:
     stability: 0.55
     similarity_boost: 0.8
     style: 0.15
     use_speaker_boost: true
-    speed: 1.15                    # 0.7 - 1.2 (limita ElevenLabs)
-  seed: 1234                       # aceeasi voce, rezultate cat mai consistente
-  tempo: 1.00                      # accelerare extra dupa generare (fara schimbare de ton). 1.0 = oprit.
-                                   # canalul de referinta: ~3.5 cuvinte/s; Liam la 1.00 da ~2.75 (ales dupa ureche, nov 2026).
-  max_pause: 0.15                  # pauzele dintre cuvinte mai lungi de atat (secunde) se scurteaza. 0 = oprit.
-                                   # ElevenLabs marcheaza finalul cuvantului cu ~0.2 s prea tarziu, deci pauza
-                                   # auzita e ~max_pause + 0.2 (0.15 -> ~0.35 s). Canalul de referinta: nicio pauza peste 0.4 s.
+    speed: 1.15                    # 0.7 - 1.2 (the ElevenLabs limit)
+  seed: 1234                       # same voice, results as consistent as possible
+  tempo: 1.00                      # extra speed-up after generation (no pitch change). 1.0 = off.
+                                   # reference channel: ~3.5 words/s; Liam at 1.00 gives ~2.75 (chosen by ear, Nov 2026).
+  max_pause: 0.15                  # pauses between words longer than this (seconds) are shortened. 0 = off.
+                                   # ElevenLabs marks the end of a word ~0.2 s too late, so the pause you
+                                   # hear is ~max_pause + 0.2 (0.15 -> ~0.35 s). Reference channel: no pause over 0.4 s.
 
 # ---------------------------------------------------------------------
-# Muzica (ElevenLabs Music, licenta comerciala de la planul Starter):  python run.py music-pack
-# Genereaza cate o piesa pentru fiecare stare care nu are deja muzica in assets/music/<stare>/.
-# Prompt = descrierea starii + stilul comun. Familia sonora aleasa dupa ureche (nov 2026): pizzicato + marimba + violoncel.
+# Music (ElevenLabs Music, commercial licence from the Starter plan up):  python run.py music-pack
+# Generates one track for each mood that has no music yet in assets/music/<mood>/.
+# Prompt = the mood description + the shared style. Sound palette chosen by ear (Nov 2026): pizzicato + marimba + cello.
 # ---------------------------------------------------------------------
 music:
-  length_s: 60                     # piesa se repeta automat daca video-ul e mai lung
+  length_s: 60                     # the track loops automatically if the video is longer
   style: >-
     Background music under a narrator voiceover for a short animated story. Instrumental only, no vocals.
     Steady constant energy with a subtle build in the last third. Keep the midrange sparse so a voice sits
@@ -122,16 +122,16 @@ music:
 audio:
   sample_rate: 48000
   voice_gain_db: 0
-  music_under_voice_db: 8          # muzica sta cu atatia dB sub voce, oricat de tare e piesa (canalul de referinta: ~6-10)
+  music_under_voice_db: 8          # the music sits this many dB under the voice, however loud the track is (reference channel: ~6-10)
   sfx_gain_db: -6
-  sfx_target_lufs: -16             # sfx-pack aduce toate efectele la acelasi volum (fara sa treaca de -1 dB varf)
-  duck_music: false                # true = coboara muzica cand vorbeste naratorul (canalul de referinta nu face asta)
-  tail_seconds: 0.25               # liniste la final (bucla curata)
-  target_lufs: -14                 # loudness standard pentru Shorts/TikTok
+  sfx_target_lufs: -16             # sfx-pack brings every effect to the same loudness (without going over a -1 dB peak)
+  duck_music: false                # true = lowers the music while the narrator speaks (the reference channel doesn't)
+  tail_seconds: 0.25               # silence at the end (clean loop)
+  target_lufs: -14                 # standard loudness for Shorts/TikTok
   true_peak_db: -1.5
 
 # ---------------------------------------------------------------------
-# Subtitrari (stil de referinta: 2-5 cuvinte, alb bold, cuvant-cheie rosu)
+# Captions (reference style: 2-5 words, bold white, key word in red)
 # ---------------------------------------------------------------------
 captions:
   font_file: "assets/fonts/Poppins-Bold.ttf"
@@ -146,8 +146,8 @@ captions:
   outline_color: "#000000"
   outline: 5
   shadow: 3
-  position_y_ratio: 0.30           # inaltimea textului: 30% de sus
-  pop_in: true                     # mic efect de "pop" la fiecare subtitrare
+  position_y_ratio: 0.30           # text height: 30% from the top
+  pop_in: true                     # a small "pop" effect on each caption
   min_duration: 0.30
 
 # ---------------------------------------------------------------------
@@ -157,15 +157,15 @@ video:
   width: 1080
   height: 1920
   fps: 30
-  fit: "cover"                     # cover = umple ecranul (taie marginile); contain = benzi negre
+  fit: "cover"                     # cover = fills the screen (crops the edges); contain = black bars
   crf: 18
   preset: "slow"
-  punch_in: true                   # zoom scurt pe cuvintele-cheie
+  punch_in: true                   # a short zoom on the key words
   punch_in_zoom: 1.10
-  watermark: false                 # true = @handle discret pe video
+  watermark: false                 # true = a discreet @handle on the video
 
 # ---------------------------------------------------------------------
-# Verificari automate (QA)
+# Automatic checks (QA)
 # ---------------------------------------------------------------------
 qa:
   max_duration_s: 59

@@ -15,7 +15,7 @@ class FFError(RuntimeError):
 def check_tools() -> None:
     for tool in ("ffmpeg", "ffprobe"):
         if not shutil.which(tool):
-            raise SystemExit(f"Nu gasesc '{tool}'. Instaleaza ffmpeg (versiunea 6 sau mai noua) si pune-l in PATH.")
+            raise SystemExit(f"Can't find '{tool}'. Install ffmpeg (version 6 or newer) and put it on the PATH.")
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> str:
@@ -24,7 +24,7 @@ def run(cmd: list[str], cwd: Path | None = None) -> str:
                           encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         tail = "\n".join(proc.stderr.strip().splitlines()[-25:])
-        raise FFError(f"Comanda a esuat: {' '.join(cmd[:6])} ...\n{tail}")
+        raise FFError(f"Command failed: {' '.join(cmd[:6])} ...\n{tail}")
     return proc.stderr
 
 
@@ -56,5 +56,5 @@ def loudness(path: Path, target: float = -14.0, tp: float = -1.5) -> dict:
                f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"])
     match = re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", err, flags=re.S)
     if not match:
-        raise FFError("Nu am putut masura loudness-ul.")
+        raise FFError("Could not measure the loudness.")
     return json.loads(match[-1])

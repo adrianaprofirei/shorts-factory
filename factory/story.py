@@ -86,80 +86,80 @@ def validate_script(script: dict, cfg: dict) -> tuple[list[str], list[str]]:
 
     for key in ("title", "premise", "beats", "description", "pinned_comment", "music_mood", "ending_type"):
         if key not in script or script[key] in (None, "", []):
-            errors.append(f"Lipseste campul '{key}'.")
+            errors.append(f"Missing field '{key}'.")
     if errors:
         return errors, warnings
 
     beats = script["beats"]
     if not (s["min_beats"] <= len(beats) <= s["max_beats"]):
-        errors.append(f"{len(beats)} beats; trebuie {s['min_beats']}-{s['max_beats']}.")
+        errors.append(f"{len(beats)} beats; must be {s['min_beats']}-{s['max_beats']}.")
     total = word_count(script)
     if not (s["min_words"] <= total <= s["max_words"]):
-        errors.append(f"{total} cuvinte in total; trebuie {s['min_words']}-{s['max_words']}.")
+        errors.append(f"{total} words in total; must be {s['min_words']}-{s['max_words']}.")
     title = script["title"].strip()
     if len(title) > s["max_title_chars"]:
-        errors.append(f"Titlul are {len(title)} caractere; maxim {s['max_title_chars']}.")
+        errors.append(f"The title has {len(title)} characters; maximum {s['max_title_chars']}.")
     if not title.endswith("..."):
-        warnings.append("Titlul nu se termina cu '...'.")
+        warnings.append("The title does not end with '...'.")
     if script["music_mood"] not in MOODS:
-        errors.append(f"music_mood '{script['music_mood']}' nu e in {sorted(MOODS)}.")
+        errors.append(f"music_mood '{script['music_mood']}' is not in {sorted(MOODS)}.")
     if script["ending_type"] not in ("resolution", "cliffhanger"):
-        errors.append("ending_type trebuie sa fie 'resolution' sau 'cliffhanger'.")
+        errors.append("ending_type must be 'resolution' or 'cliffhanger'.")
 
     for i, b in enumerate(beats, 1):
         nar = (b.get("narration") or "").strip()
         tag = f"Beat {i}"
         if not nar:
-            errors.append(f"{tag}: narration goala.")
+            errors.append(f"{tag}: empty narration.")
             continue
         words = beat_words(nar)
         tokens = [clean_token(w) for w in words]
         if len(words) > s["max_words_per_beat"]:
-            errors.append(f"{tag}: {len(words)} cuvinte; maxim {s['max_words_per_beat']}.")
+            errors.append(f"{tag}: {len(words)} words; maximum {s['max_words_per_beat']}.")
         if '"' in nar or "\u201c" in nar or "\u201d" in nar:
-            errors.append(f"{tag}: contine ghilimele (personajele nu vorbesc).")
+            errors.append(f"{tag}: contains quotation marks (the characters don't speak).")
         if "..." in nar or "\u2026" in nar or " - " in nar or "\u2014" in nar:
-            warnings.append(f"{tag}: evita '...' si liniile de dialog in naratiune.")
+            warnings.append(f"{tag}: avoid '...' and dialogue dashes in the narration.")
         if b.get("role") not in ROLES:
-            errors.append(f"{tag}: role '{b.get('role')}' invalid.")
+            errors.append(f"{tag}: invalid role '{b.get('role')}'.")
         emph = b.get("emphasis")
         if emph and clean_token(emph) not in tokens:
-            errors.append(f"{tag}: emphasis '{emph}' nu apare in narratiune.")
+            errors.append(f"{tag}: emphasis '{emph}' does not appear in the narration.")
         for fx in b.get("sfx") or []:
             if fx.get("tag") not in lib["sfx_tags"]:
-                errors.append(f"{tag}: sfx '{fx.get('tag')}' nu e in biblioteca.")
+                errors.append(f"{tag}: sfx '{fx.get('tag')}' is not in the library.")
             if clean_token(fx.get("at_word", "")) not in tokens:
-                errors.append(f"{tag}: sfx at_word '{fx.get('at_word')}' nu apare in narratiune.")
+                errors.append(f"{tag}: sfx at_word '{fx.get('at_word')}' does not appear in the narration.")
         shot = b.get("shot") or {}
         if shot.get("set") not in sets:
-            errors.append(f"{tag}: set '{shot.get('set')}' nu e in biblioteca.")
+            errors.append(f"{tag}: set '{shot.get('set')}' is not in the library.")
         elif shot.get("lighting") not in sets[shot["set"]]:
-            errors.append(f"{tag}: lighting '{shot.get('lighting')}' nu exista pentru {shot['set']}.")
+            errors.append(f"{tag}: lighting '{shot.get('lighting')}' does not exist for {shot['set']}.")
         for c in shot.get("cast") or []:
             if c not in cast_ids:
-                errors.append(f"{tag}: personajul '{c}' nu e in biblioteca.")
+                errors.append(f"{tag}: character '{c}' is not in the library.")
         if shot.get("expression") not in lib["expressions"]:
-            errors.append(f"{tag}: expresia '{shot.get('expression')}' nu e in biblioteca.")
+            errors.append(f"{tag}: expression '{shot.get('expression')}' is not in the library.")
         if shot.get("camera") not in lib["cameras"]:
-            errors.append(f"{tag}: camera '{shot.get('camera')}' nu e in biblioteca.")
+            errors.append(f"{tag}: camera '{shot.get('camera')}' is not in the library.")
         if shot.get("vfx") not in lib["vfx"]:
-            errors.append(f"{tag}: vfx '{shot.get('vfx')}' nu e in biblioteca.")
+            errors.append(f"{tag}: vfx '{shot.get('vfx')}' is not in the library.")
         if not (shot.get("action") or "").strip():
-            errors.append(f"{tag}: lipseste descrierea actiunii.")
+            errors.append(f"{tag}: the action description is missing.")
 
     first_words = len(beat_words(beats[0].get("narration", "")))
     if first_words > 9:
-        warnings.append("Primul beat e lung; hook-ul trebuie sa fie rapid.")
+        warnings.append("The first beat is long; the hook has to be quick.")
     used_sets = {b.get("shot", {}).get("set") for b in beats}
     if len(used_sets) > 4:
-        warnings.append(f"{len(used_sets)} decoruri folosite; tinta e 2-4 (animatie mai ieftina).")
+        warnings.append(f"{len(used_sets)} sets used; the target is 2-4 (cheaper animation).")
     n_emph = sum(1 for b in beats if b.get("emphasis"))
     if n_emph == 0:
-        warnings.append("Niciun cuvant-cheie rosu.")
+        warnings.append("No red key word.")
     cams = [b.get("shot", {}).get("camera") for b in beats]
     repeats = sum(1 for a, b in zip(cams, cams[1:]) if a == b)
     if repeats > 3:
-        warnings.append(f"Camera se repeta de {repeats} ori la rand; variaza unghiurile.")
+        warnings.append(f"The camera repeats {repeats} times in a row; vary the angles.")
     return errors, warnings
 
 
@@ -192,7 +192,7 @@ def critique(cfg: dict, script: dict, mock: bool) -> dict:
     if mock:
         return {"scores": {"hook": 8, "clarity": 9, "escalation": 8, "payoff": 8,
                            "loop": 8, "visuals": 9, "pacing": 9, "safety": 10},
-                "issues": ["(mock) niciun apel real catre API"],
+                "issues": ["(mock) no real API call"],
                 "revised_script": copy.deepcopy(script)}
     system = load_prompt("critic_system.md", cfg)
     user = "Here is the script to judge and rewrite:\n\n" + json.dumps(script, ensure_ascii=False, indent=2)
@@ -209,23 +209,23 @@ def fix_script(cfg: dict, script: dict, errors: list[str]) -> dict:
 
 def build_script(cfg: dict, premise: dict | str, out_dir: Path, mock: bool) -> dict:
     """Full chain: write -> critic rounds -> validate -> auto-fix -> save."""
-    print("  1/3 scriu scriptul...")
+    print("  1/3 writing the script...")
     script = write_script(cfg, premise, mock)
     (out_dir / "script_v0.json").write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
 
     for rnd in range(cfg["llm"].get("critic_rounds", 1)):
-        print(f"  2/3 critic, runda {rnd + 1}...")
+        print(f"  2/3 critic, round {rnd + 1}...")
         review = critique(cfg, script, mock)
         (out_dir / f"critic_{rnd + 1}.json").write_text(json.dumps(review, indent=2, ensure_ascii=False), encoding="utf-8")
         if isinstance(review.get("revised_script"), dict) and review["revised_script"].get("beats"):
             script = review["revised_script"]
 
-    print("  3/3 validez...")
+    print("  3/3 validating...")
     errors, warnings = validate_script(script, cfg)
     attempts = 0
     while errors and not mock and attempts < 2:
         attempts += 1
-        print(f"  ... {len(errors)} erori, cer corectura (incercarea {attempts})")
+        print(f"  ... {len(errors)} errors, asking for a fix (attempt {attempts})")
         script = fix_script(cfg, script, errors)
         errors, warnings = validate_script(script, cfg)
 
@@ -236,19 +236,19 @@ def build_script(cfg: dict, premise: dict | str, out_dir: Path, mock: bool) -> d
 
 
 def script_markdown(script: dict) -> str:
-    lines = [f"# {script['title']}", "", f"**Premisa:** {script['premise']}",
-             f"**Final:** {script['ending_type']} · **Muzica:** {script['music_mood']} · "
-             f"**Cuvinte:** {word_count(script)}", "", "## Naratiune", ""]
+    lines = [f"# {script['title']}", "", f"**Premise:** {script['premise']}",
+             f"**Ending:** {script['ending_type']} · **Music:** {script['music_mood']} · "
+             f"**Words:** {word_count(script)}", "", "## Narration", ""]
     for i, b in enumerate(script["beats"], 1):
-        emph = f"  _(rosu: {b['emphasis']})_" if b.get("emphasis") else ""
+        emph = f"  _(red: {b['emphasis']})_" if b.get("emphasis") else ""
         lines.append(f"{i}. [{b['role']}] {b['narration']}{emph}")
-    lines += ["", "## Descriere", "", script["description"], "", "## Comentariu fixat", "",
+    lines += ["", "## Description", "", script["description"], "", "## Pinned comment", "",
               script["pinned_comment"]]
     v = script.get("_validation", {})
     if v.get("errors") or v.get("warnings"):
-        lines += ["", "## Validare"]
-        lines += [f"- EROARE: {e}" for e in v.get("errors", [])]
-        lines += [f"- atentie: {w}" for w in v.get("warnings", [])]
+        lines += ["", "## Validation"]
+        lines += [f"- ERROR: {e}" for e in v.get("errors", [])]
+        lines += [f"- warning: {w}" for w in v.get("warnings", [])]
     return "\n".join(lines) + "\n"
 
 

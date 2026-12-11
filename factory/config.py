@@ -49,7 +49,7 @@ def require_env(name: str) -> str:
     value = os.environ.get(name, "").strip()
     if not value:
         raise SystemExit(
-            f"Lipseste {name}. Pune-l in fisierul .env (vezi .env.example) "
-            f"sau ruleaza cu --mock ca sa testezi fara API."
+            f"Missing {name}. Put it in the .env file (see .env.example) "
+            f"or run with --mock to test without the API."
         )
     return value
