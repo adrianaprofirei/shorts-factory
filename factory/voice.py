@@ -36,14 +36,14 @@ def _post(url: str, body: dict, params: dict | None = None, retries: int = 3) ->
             else:
                 raise RuntimeError(f"ElevenLabs HTTP {r.status_code}: {r.text[:800]}")
         time.sleep(2 ** attempt * 2)
-    raise RuntimeError(f"ElevenLabs a esuat: {last}")
+    raise RuntimeError(f"ElevenLabs failed: {last}")
 
 
 def tts_with_timestamps(text: str, cfg: dict, out_audio: Path) -> dict:
     """Generate speech + character alignment. Returns the alignment dict."""
     v = cfg["voice"]
     if v["voice_id"].startswith("PUT_"):
-        raise SystemExit("Seteaza voice.voice_id in config.yaml (vezi: python run.py voices).")
+        raise SystemExit("Set voice.voice_id in config.yaml (see: python run.py voices).")
     body = {"text": text, "model_id": v["model_id"], "voice_settings": v["settings"]}
     if v.get("seed") is not None:
         body["seed"] = v["seed"]
@@ -52,7 +52,7 @@ def tts_with_timestamps(text: str, cfg: dict, out_audio: Path) -> dict:
     out_audio.write_bytes(base64.b64decode(data["audio_base64"]))
     alignment = data.get("alignment") or data.get("normalized_alignment")
     if not alignment:
-        raise RuntimeError("ElevenLabs nu a returnat alignment.")
+        raise RuntimeError("ElevenLabs returned no alignment.")
     return alignment
 
 
@@ -69,7 +69,7 @@ def tts_cached(text: str, cfg: dict, out_audio: Path) -> dict:
     if out_audio.exists() and cache.exists():
         saved = json.loads(cache.read_text(encoding="utf-8"))
         if saved.get("key") == key:
-            print("  (refolosesc vocea generata deja, fara cost ElevenLabs)")
+            print("  (reusing the voice already generated, no ElevenLabs cost)")
             return saved["alignment"]
     alignment = tts_with_timestamps(text, cfg, out_audio)
     cache.write_text(json.dumps({"key": key, "alignment": alignment}), encoding="utf-8")

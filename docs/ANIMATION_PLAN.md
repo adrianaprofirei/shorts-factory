@@ -1,130 +1,130 @@
-# Animatia fara animatori: cercetare si plan (1 noiembrie 2026)
+# Animation without animators: research and plan (1 November 2026)
 
-Decizie: animatia o facem noi, ca sa avem tot ciclul in pipeline. Inlocuieste pasul "animatorul livreaza render.mp4".
+Decision: we make the animation ourselves, so the whole cycle lives in the pipeline. This replaces the step "the animator delivers render.mp4".
 
-## 1. Pe scurt
-- Recomandare: **imagini-cheie AI + image-to-video AI, cadru cu cadru**, pornind de la `shots.json` pe care
-  pipeline-ul il produce deja. Cost estimat **~$5-17 / video** (fata de $55-110 la animator), cateva zeci de minute.
-- Asa se fac si povestile virale cu fructe: imagini de scena (Nano Banana) animate cu Veo 3.1 Fast sau Kling,
-  montate apoi in CapCut. Nimeni nu le animeaza de mana.
-- Varianta de rezerva, fara risc de AI-video: **Blender automatizat din Python** (personaje cubice, fete-decal).
-  Gratis la rulare, dar cateva saptamani de constructie si "actorie" mai saraca.
-- Inainte de orice decizie: **pilot de o saptamana** pe scriptul existent ("sorry"), cu 2 furnizori, comparat pe
-  consistenta personajelor, cost si timp.
+## 1. In short
+- Recommendation: **AI keyframes + AI image-to-video, shot by shot**, starting from the `shots.json` that the
+  pipeline already produces. Estimated cost **~$5-17 / video** (versus $55-110 for an animator), a few tens of minutes.
+- This is also how the viral fruit stories are made: scene images (Nano Banana) animated with Veo 3.1 Fast or Kling,
+  then edited in CapCut. Nobody animates them by hand.
+- Fallback, with no AI-video risk: **Blender automated from Python** (blocky characters, decal faces).
+  Free to run, but a few weeks to build and weaker "acting".
+- Before any decision: **a one-week pilot** on the existing script ("sorry"), with 2 providers, compared on
+  character consistency, cost and time.
 
-## 2. Ce am aflat
-- **Fructele (Fruit Love Island, din 13 martie 2026):** microdrame zilnice facute integral cu AI. Fluxul descris:
-  imagini de scena generate (Nano Banana) -> clipuri cu Veo 3.1 Fast / Kling / Runway -> montaj. E numit des
-  "AI slop": ieftin, usor de copiat, construit pe timp de vizionare.
-- **Cadrele noastre sunt scurte (1,5-2,6 s, media 1,9 s).** Avantaj: un clip AI scurt deriva mai putin, iar
-  personajele raman mai consistente. Dezavantaj: modelele genereaza minim 4-5 s, deci platim ~2x durata.
-- **Stilul nostru e prietenos cu AI:** personaje cubice, fete-decal fara mimica, decoruri simple. Mult mai usor
-  de tinut consistent decat oameni realisti.
-- **Laptopul tau** (RTX 3050 Ti 4 GB, i7-11800H, 16 GB RAM): ajunge pentru Blender/Roblox Studio, NU pentru
-  modele video AI locale (cer 16-24 GB VRAM). Deci AI video = prin API, platit pe secunda.
-- **Piata se misca repede:** Veo 3.1 preview a fost oprit pe 22 oct 2026 (inlocuit de Gemini Omni Flash),
-  API-ul Sora e programat pentru retragere. Codul trebuie sa permita schimbarea furnizorului dintr-o setare.
+## 2. What we found
+- **The fruits (Fruit Love Island, since 13 March 2026):** daily micro-dramas made entirely with AI. The workflow described:
+  generated scene images (Nano Banana) -> clips with Veo 3.1 Fast / Kling / Runway -> editing. Often called
+  "AI slop": cheap, easy to copy, built for watch time.
+- **Our shots are short (1.5-2.6 s, 1.9 s on average).** Upside: a short AI clip drifts less, and the
+  characters stay more consistent. Downside: the models generate at least 4-5 s, so we pay for ~2x the length.
+- **Our style is AI-friendly:** blocky characters, decal faces with no facial animation, simple sets. Much easier
+  to keep consistent than realistic people.
+- **The laptop** (RTX 3050 Ti 4 GB, i7-11800H, 16 GB RAM): enough for Blender/Roblox Studio, NOT for
+  local AI video models (they need 16-24 GB VRAM). So AI video = through an API, paid per second.
+- **The market moves fast:** Veo 3.1 preview was shut down on 22 Oct 2026 (replaced by Gemini Omni Flash),
+  and the Sora API is scheduled for retirement. The code must let us switch providers with a setting.
 
-## 3. Metodele posibile
+## 3. The possible methods
 
-| | A. AI imagini + image-to-video (recomandat) | B. Blender automatizat | C. Roblox Studio automatizat | D. "Motion comic" |
+| | A. AI images + image-to-video (recommended) | B. Automated Blender | C. Automated Roblox Studio | D. "Motion comic" |
 | --- | --- | --- | --- | --- |
-| Cum | imagine-cheie per cadru (cu referinte de personaj) -> clip AI de 4-5 s -> taiat la durata cadrului | scene construite din cod Python (bpy): personaje, camera, clipuri de miscare, schimbat decal-ul fetei, randare Eevee | scripturi Luau prin MCP-ul oficial Studio: personaje, animatii din catalog, camera, inregistrare ecran | doar imaginile-cheie, cu zoom/pan/parallax din ffmpeg |
-| Calitate | cea mai "cinematica" (lumina, VFX, DOF gratis) | curata, consistenta 100%, miscare limitata la biblioteca | aspect Roblox autentic, dar miscare rigida | slaba pentru format |
-| Consistenta personaje | buna cu referinte, nu perfecta | perfecta | perfecta | buna |
-| Cost / video | ~$5-17 | ~$0 (curent) | ~$0 | ~$1-2 |
-| Timp / video | 15-40 min (generare in paralel) + alegere | 20-50 min randare pe laptop | timp real + montaj | minute |
-| Efort de constructie | mic-mediu (1-2 saptamani) | mare (3-6 saptamani) | mare, fragil | mic |
-| Risc principal | politica YouTube pe AI, filtre de continut, furnizori care se schimba | "actorie" slaba, mult cod | Studio nu are randare offline, automatizare grea | nu tine atentia |
+| How | one keyframe per shot (with character references) -> 4-5 s AI clip -> cut to the shot length | scenes built from Python code (bpy): characters, camera, motion clips, swapping the face decal, Eevee render | Luau scripts through the official Studio MCP: characters, animations from the catalogue, camera, screen recording | keyframes only, with zoom/pan/parallax from ffmpeg |
+| Quality | the most "cinematic" (lighting, VFX, DOF for free) | clean, 100% consistent, motion limited to the library | authentic Roblox look, but stiff motion | weak for the format |
+| Character consistency | good with references, not perfect | perfect | perfect | good |
+| Cost / video | ~$5-17 | ~$0 (electricity) | ~$0 | ~$1-2 |
+| Time / video | 15-40 min (parallel generation) + picking | 20-50 min of rendering on the laptop | real time + editing | minutes |
+| Build effort | small-medium (1-2 weeks) | large (3-6 weeks) | large, fragile | small |
+| Main risk | YouTube's AI policy, content filters, providers that change | weak "acting", lots of code | Studio has no offline rendering, hard to automate | doesn't hold attention |
 
-## 4. Recomandarea: A, cu D ca plasa de siguranta
-De ce A:
-1. Se potriveste perfect cu ce avem: `shots.json` are deja pentru fiecare cadru decor, lumina, personaje,
-   expresie, camera, actiune, VFX si durata exacta. Promptul video se construieste direct din el.
-2. Cost de 5-10 ori mai mic decat animatorul si fara asteptare.
-3. Calitatea vizuala (bloom, particule, profunzime de camp) vine gratis, iar la canalul de referinta e un punct forte.
-4. E metoda dovedita de piata (fructele).
+## 4. The recommendation: A, with D as a safety net
+Why A:
+1. It fits what we already have: `shots.json` already holds, for every shot, the set, lighting, characters,
+   expression, camera, action, VFX and exact duration. The video prompt is built straight from it.
+2. 5-10 times cheaper than the animator, and no waiting.
+3. The visual quality (bloom, particles, depth of field) comes for free, and on the reference channel it is a strength.
+4. It is the method the market has proven (the fruits).
 
-D (motion comic) costa aproape nimic si foloseste aceleasi imagini-cheie: e util ca test rapid al povestii,
-inainte sa platim clipurile.
+D (motion comic) costs almost nothing and uses the same keyframes: it is useful as a quick test of the story,
+before we pay for the clips.
 
-B ramane optiunea daca A pica la consistenta sau la politica YouTube.
+B remains the option if A fails on consistency or on YouTube policy.
 
-## 5. Cum intra in pipeline
-Pasii noi, intre `prep` si `final` (care ramane neschimbat si primeste `render.mp4` ca acum):
+## 5. How it fits into the pipeline
+The new steps, between `prep` and `final` (which stays unchanged and receives `render.mp4` as it does now):
 
-1. **`library`** (o singura data): fise de personaj (fata, profil, spate, 3/4) pentru `hero` si fiecare personaj
-   din `config.yaml`, plus cate o imagine de referinta per decor si lumina. Salvate in `assets/library/`.
-   Inlocuiesc "builder-ul" din planul initial.
-2. **`keyframes <slug>`**: pentru fiecare cadru din `shots.json`, o imagine 9:16 generata cu referintele
-   personajelor si decorului din cadru (Nano Banana 2.1, ~$0.03-0.05 / imagine). 2 variante per cadru.
-3. **Punct de control uman**: alegi imaginile in `keyframes.html` (sau pe Telegram, mai tarziu cu n8n).
-4. **`clips <slug>`**: image-to-video per cadru, 9:16, 720p, 4-5 s, prompt = actiunea + miscarea de camera +
-   VFX. Audio-ul generat de model se arunca (avem master.wav).
-5. **`assemble <slug>`**: fiecare clip taiat (sau usor accelerat) la durata exacta a cadrului din `timings.json`,
-   lipite -> `render.mp4` 1080x1920 30 fps. Apoi `final` ca pana acum.
+1. **`library`** (once): character sheets (front, profile, back, 3/4) for `hero` and every character
+   in `config.yaml`, plus one reference image per set and lighting. Saved in `assets/library/`.
+   They replace the "builder" from the original plan.
+2. **`keyframes <slug>`**: for every shot in `shots.json`, a 9:16 image generated with the references of the
+   characters and the set in that shot (Nano Banana 2.1, ~$0.03-0.05 / image). 2 variants per shot.
+3. **Human checkpoint**: you pick the images in `keyframes.html` (or on Telegram, later, through n8n).
+4. **`clips <slug>`**: image-to-video per shot, 9:16, 720p, 4-5 s, prompt = the action + the camera move +
+   VFX. The audio the model generates is thrown away (we have master.wav).
+5. **`assemble <slug>`**: each clip cut (or slightly sped up) to the exact shot length from `timings.json`,
+   joined -> `render.mp4` 1080x1920 30 fps. Then `final` as before.
 
-Schimbari mici in rest:
-- Promptul de script: **o singura actiune vizuala per cadru** (acum unele cadre au doua: "farfuria se repara SI
-  geamul se crapa" nu incape in 2 s).
-- Furnizorul video si modelul: setari in `config.yaml`, nu in cod.
-- Fiecare imagine si clip se salveaza cu promptul si furnizorul (dovada a procesului creativ, utila si pentru
-  YouTube si pentru licente).
+Small changes elsewhere:
+- The script prompt: **a single visual action per shot** (right now some shots have two: "the plate mends AND
+  the window cracks" does not fit in 2 s).
+- The video provider and model: settings in `config.yaml`, not in the code.
+- Every image and clip is saved with its prompt and provider (proof of the creative process, useful both for
+  YouTube and for licensing).
 
-## 6. Cost estimat per video (35 s, 18 cadre)
-Preturile vin din surse mixte (oficiale + revanzatori) si se schimba des; le verificam in pilot.
+## 6. Estimated cost per video (35 s, 18 shots)
+The prices come from mixed sources (official + resellers) and change often; we check them in the pilot.
 
-| Element | Calcul | Cost |
+| Item | Calculation | Cost |
 | --- | --- | --- |
-| Imagini-cheie | 18 cadre x 2 variante x ~$0.034 | ~$1.2 |
-| Clipuri, model ieftin (Hailuo, ~$0.04/s) | 18 x 4 s x 1,5 (refaceri) | ~$4.3 |
-| Clipuri, model mediu (Omni Flash / Veo Fast / Kling, ~$0.08-0.12/s) | 18 x 4 s x 1,5 | ~$9-13 |
-| Clipuri, model scump (Seedance / Veo standard, ~$0.15-0.40/s) | 18 x 4 s x 1,5 | ~$16-43 |
-| Voce + muzica + efecte (ElevenLabs Starter) | deja platit lunar | ~$0.2 |
+| Keyframes | 18 shots x 2 variants x ~$0.034 | ~$1.2 |
+| Clips, cheap model (Hailuo, ~$0.04/s) | 18 x 4 s x 1.5 (redos) | ~$4.3 |
+| Clips, mid-range model (Omni Flash / Veo Fast / Kling, ~$0.08-0.12/s) | 18 x 4 s x 1.5 | ~$9-13 |
+| Clips, expensive model (Seedance / Veo standard, ~$0.15-0.40/s) | 18 x 4 s x 1.5 | ~$16-43 |
+| Voice + music + effects (ElevenLabs Starter) | already paid monthly | ~$0.2 |
 
-La 1 video/zi, cu un model mediu: ~$300-400/luna, fata de ~$1.650-3.300 cu animatori.
+At 1 video/day with a mid-range model: ~$300-400/month, versus ~$1,650-3,300 with animators.
 
-## 7. Riscuri si cum le tratam
-- **Consistenta personajelor intre cadre**: fise de personaj ca referinta la fiecare imagine, design simplu
-  (cubic, culori plate, decal), clipuri scurte, alegere umana a variantelor. In pilot masuram cate cadre
-  trebuie refacute.
-- **Filtre de continut pentru copii (UE)**: la Veo, image-to-video permite doar "adulti" in UE (inclusiv
-  Romania), iar eroul nostru e un copil. Personajele cubice s-ar putea sa treaca, dar trebuie testat.
-  Alternative: alti furnizori (Kling, Hailuo, Seedance) sau personaje fara varsta clara.
-- **Politica YouTube "continut neautentic"**: AI-ul in sine nu e interzis; problema e continutul produs in
-  masa, pe sablon. Aparare: povesti originale, personaje proprii, variatie, aprobare umana la script, la
-  imagini si la final. Animatia vizibil animata nu cere eticheta "AI realist".
-- **"Roblox"**: descriem stilul ("blocky toy-like 3D characters"), fara logo-uri sau nume de marca in imagini.
-- **Furnizori care dispar sau se scumpesc**: un strat mic de adaptor per furnizor, ales din `config.yaml`.
-- **Cost scapat de sub control**: limita de buget per video in config; generarea se opreste cand e atinsa.
+## 7. Risks and how we handle them
+- **Character consistency between shots**: character sheets as a reference for every image, a simple design
+  (blocky, flat colours, decal), short clips, a human picking the variants. In the pilot we measure how many shots
+  have to be redone.
+- **Content filters for children (EU)**: on Veo, image-to-video only allows "adults" in the EU (including
+  Romania), and our hero is a child. The blocky characters might get through, but it has to be tested.
+  Alternatives: other providers (Kling, Hailuo, Seedance) or characters with no clear age.
+- **YouTube's "inauthentic content" policy**: AI itself is not banned; the problem is mass-produced,
+  templated content. Defence: original stories, our own characters, variety, human approval of the script, the
+  images and the final cut. Visibly animated animation does not need the "realistic AI" label.
+- **"Roblox"**: we describe the style ("blocky toy-like 3D characters"), with no logos or brand names in the images.
+- **Providers that disappear or get more expensive**: a small adapter layer per provider, chosen in `config.yaml`.
+- **Runaway cost**: a budget cap per video in the config; generation stops when it is reached.
 
-## 8. Pilotul (o saptamana)
-1. Creezi conturile si cheile (punctul 9).
-2. Construiesc `library` (fisele lui `hero`, `mom`, `brother`, decorurile din scriptul "sorry").
-3. `keyframes` pe cele 18 cadre: verificam consistenta pe imagini (ieftin) inainte de video.
-4. `clips` cu 2 furnizori pe aceleasi imagini: Google (Omni Flash / Veo) si unul prin fal.ai (Kling sau Hailuo).
-5. `assemble` + `final` -> doua video-uri complete, puse unul langa altul.
-6. Decizie pe criterii: personaj recognoscibil in >= 15 din 18 cadre, maxim 2 refaceri per cadru, cost
-   <= $15/video, timp <= 1 ora inclusiv alegerea ta.
+## 8. The pilot (one week)
+1. You create the accounts and keys (section 9).
+2. I build the `library` (the sheets for `hero`, `mom`, `brother`, and the sets from the "sorry" script).
+3. `keyframes` on the 18 shots: we check consistency on images (cheap) before video.
+4. `clips` with 2 providers on the same images: Google (Omni Flash / Veo) and one through fal.ai (Kling or Hailuo).
+5. `assemble` + `final` -> two complete videos, side by side.
+6. Decision on criteria: character recognisable in >= 15 of 18 shots, at most 2 redos per shot, cost
+   <= $15/video, time <= 1 hour including your picking.
 
-## 9. Ce trebuie sa faci tu
-- Cont **Google AI Studio** cu facturare activa -> cheie API (pentru Nano Banana si Omni Flash / Veo).
-- Cont **fal.ai** (un singur cont pentru Kling, Hailuo, Seedance si altii) -> cheie API.
-- Cheile se pun in `.env`, ca la ElevenLabs. Le adaug in `.env.example`.
-- Un buget de test: ~$20-30 pentru tot pilotul.
+## 9. What you need to do
+- A **Google AI Studio** account with billing enabled -> API key (for Nano Banana and Omni Flash / Veo).
+- A **fal.ai** account (one account for Kling, Hailuo, Seedance and others) -> API key.
+- The keys go in `.env`, like the ElevenLabs one. I will add them to `.env.example`.
+- A test budget: ~$20-30 for the whole pilot.
 
-## Surse
+## Sources
 - NBC News, Fruit Love Island: https://www.nbcnews.com/pop-culture/viral/ai-fruit-love-island-tiktok-slop-popularity-rcna264946
 - Wikipedia, Fruit Love Island: https://en.wikipedia.org/wiki/Fruit_Love_Island
 - Thairath, "Unfaithful Fruit": https://en.thairath.co.th/lifestyle/life/2932762
 - software.informer, The Slop Opera: https://software.informer.com/Stories/the-slop-opera-why-ai-fruit-dramas-took-over-tiktok.html
-- Filmora, cum se fac: https://filmora.wondershare.com/video-editing-tips/fruit-drama-ai.html
-- Google, documentatia Veo (durate, 9:16, referinte, restrictii UE): https://ai.google.dev/gemini-api/docs/veo
-- Google, preturi Gemini API (imagini): https://ai.google.dev/gemini-api/docs/pricing
-- Preturi video comparate: https://invideo.io/blog/ai-video-model-pricing/ , https://apiframe.ai/blog/ai-video-api-pricing-2026 , https://www.cometapi.com/ai-video-api-pricing/
+- Filmora, how they are made: https://filmora.wondershare.com/video-editing-tips/fruit-drama-ai.html
+- Google, the Veo documentation (durations, 9:16, references, EU restrictions): https://ai.google.dev/gemini-api/docs/veo
+- Google, Gemini API pricing (images): https://ai.google.dev/gemini-api/docs/pricing
+- Video pricing compared: https://invideo.io/blog/ai-video-model-pricing/ , https://apiframe.ai/blog/ai-video-api-pricing-2026 , https://www.cometapi.com/ai-video-api-pricing/
 - Gemini Omni Flash: https://venturebeat.com/technology/googles-gemini-omni-flash-hits-the-api-turning-enterprise-video-production-into-a-conversation , https://www.eesel.ai/blog/gemini-omni-flash-pricing
 - Kling 3.0: https://evolink.ai/blog/kling-3-api-pricing-integration-guide , https://www.krea.ai/blog/kling-3-0-api-access-guide-pricing-code-examples-for-multi-shot-ai-video
 - Seedance 2.0: https://www.atlascloud.ai/blog/guides/seedance-2.0-api-pricing-the-cheapest-provider-compared
-- Consistenta personajelor: https://magichour.ai/blog/how-to-keep-characters-consistent-in-ai-video
+- Character consistency: https://magichour.ai/blog/how-to-keep-characters-consistent-in-ai-video
 - Roblox Studio MCP: https://create.roblox.com/docs/studio/mcp
-- YouTube si AI: https://www.eweek.com/news/youtube-responds-to-ai-concerns/ , https://www.netinfluencer.com/youtube-clarifies-july-15-policy-update-repetitious-content-rebranded-as-inauthentic-content/
+- YouTube and AI: https://www.eweek.com/news/youtube-responds-to-ai-concerns/ , https://www.netinfluencer.com/youtube-clarifies-july-15-policy-update-repetitious-content-rebranded-as-inauthentic-content/

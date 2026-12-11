@@ -44,36 +44,36 @@ def write_job_card(script: dict, shots: list[dict], cfg: dict, out_dir: Path, sl
     lines = [
         f"# Job: {script['title']}",
         "",
-        f"- Cod job: `{slug}`",
-        f"- Durata exacta: **{audio_duration:.2f} s** (egala cu master.wav)",
-        f"- Cadre: {len(shots)}",
-        f"- Decoruri: {', '.join(sets)}",
-        f"- Personaje: {', '.join(cast)}",
+        f"- Job code: `{slug}`",
+        f"- Exact duration: **{audio_duration:.2f} s** (equal to master.wav)",
+        f"- Shots: {len(shots)}",
+        f"- Sets: {', '.join(sets)}",
+        f"- Characters: {', '.join(cast)}",
         "",
-        "## Fisiere primite",
-        "- `master.wav`: audio final (voce + muzica + efecte). Animezi exact pe el.",
-        "- `animatic.mp4`: referinta de timp: fiecare cadru, cu textul pe ecran.",
-        "- `shots.csv`: aceeasi lista de cadre, pentru import in tabel.",
+        "## Files you receive",
+        "- `master.wav`: the final audio (voice + music + effects). You animate exactly to it.",
+        "- `animatic.mp4`: the timing reference: every shot, with its text on screen.",
+        "- `shots.csv`: the same shot list, for importing into a spreadsheet.",
         "",
-        "## Ce livrezi",
-        f"- Un singur fisier video, **{v['width']}x{v['height']}** (vertical), **{v['fps']} fps**, "
-        "H.264 sau ProRes, bitrate mare (minim 20 Mbps).",
-        f"- Durata exact {audio_duration:.2f} s, primul cadru sincron cu inceputul lui master.wav.",
-        "- FARA subtitrari, text, logo, watermark sau muzica: le adaugam noi automat.",
-        "- Poti livra cu sau fara sunet; noi folosim master.wav.",
-        "- Fara cadre negre la inceput sau la final.",
+        "## What you deliver",
+        f"- A single video file, **{v['width']}x{v['height']}** (vertical), **{v['fps']} fps**, "
+        "H.264 or ProRes, high bitrate (at least 20 Mbps).",
+        f"- Exactly {audio_duration:.2f} s long, the first frame in sync with the start of master.wav.",
+        "- NO captions, text, logo, watermark or music: we add those automatically.",
+        "- You can deliver with or without sound; we use master.wav.",
+        "- No black frames at the start or at the end.",
         "",
-        "## Reguli de imagine",
-        "- Fetele si actiunea importanta in mijlocul ecranului, intre 15% si 75% din inaltime.",
-        "- Zona de sus 25-40% din inaltime are subtitrarile: nu pune acolo detalii care trebuie citite.",
-        "- Jos (ultimele 20%) si dreapta (ultimele 12%) sunt acoperite de butoanele aplicatiei.",
-        "- Schimba unghiul la fiecare cadru; misca usor camera in fiecare cadru (push-in, pan, tracking).",
-        "- Cuvintele marcate cu rosu (coloana 'Rosu la') primesc un moment vizual clar exact atunci.",
+        "## Picture rules",
+        "- Faces and the important action in the middle of the screen, between 15% and 75% of the height.",
+        "- The band from 25% to 40% of the height (from the top) holds the captions: don't put details that must be read there.",
+        "- The bottom (last 20%) and the right edge (last 12%) are covered by the app's buttons.",
+        "- Change the angle on every shot; move the camera slightly in every shot (push-in, pan, tracking).",
+        "- Words marked in red (the 'Red at' column) get a clear visual moment at exactly that time.",
         "",
-        "## Lista de cadre",
+        "## Shot list",
         "",
-        "| # | Timp | Durata | Naratiune | Decor / lumina | Camera | Personaje (fata eroului) | Actiune | VFX | Rosu la |",
-        "|---|------|--------|-----------|----------------|--------|--------------------------|---------|-----|---------|",
+        "| # | Time | Duration | Narration | Set / lighting | Camera | Characters (hero's expression) | Action | VFX | Red at |",
+        "|---|------|----------|-----------|----------------|--------|--------------------------------|--------|-----|--------|",
     ]
     for s in shots:
         emph = fmt_time(s["emphasis_at"]) if s["emphasis_at"] is not None else ""
@@ -82,7 +82,7 @@ def write_job_card(script: dict, shots: list[dict], cfg: dict, out_dir: Path, sl
             f"{s['narration']} | {s['set']} / {s['lighting']} | {s['camera']} | "
             f"{', '.join(s['cast'])} ({s['expression']}) | {s['action']} | {s['vfx']} | {emph} |"
         )
-    lines += ["", "## Naratiunea completa", "", " ".join(b["narration"] for b in script["beats"]), ""]
+    lines += ["", "## Full narration", "", " ".join(b["narration"] for b in script["beats"]), ""]
     path = out_dir / "job_card.md"
     path.write_text("\n".join(lines), encoding="utf-8")
 

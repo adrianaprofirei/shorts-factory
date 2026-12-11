@@ -69,13 +69,13 @@ def build_library(cfg: dict) -> list[dict]:
         group = c["id"] in GROUPS
         prompt = char_tpl.format(layout=lineup if group else turnaround,
                                  who="The characters" if group else "The character", description=c["description"])
-        items.append({"file": f"{c['id']}.png", "kind": "personaj", "prompt": prompt, "attach": None})
+        items.append({"file": f"{c['id']}.png", "kind": "character", "prompt": prompt, "attach": None})
     for s in lib["sets"]:
         first = f"{s['id']}_{s['lighting'][0]}.png"
         for light in s["lighting"]:
             prompt = set_tpl.format(set=_readable(s["id"]), lighting=light)
             attach = None if light == s["lighting"][0] else first  # other lightings: same place as the first image
-            items.append({"file": f"{s['id']}_{light}.png", "kind": "decor", "attach": attach,
+            items.append({"file": f"{s['id']}_{light}.png", "kind": "set", "attach": attach,
                           "prompt": f"{variant}\n\n{prompt}" if attach else prompt})
     for it in items:
         it["exists"] = (LIBRARY / it["file"]).exists()
@@ -84,20 +84,20 @@ def build_library(cfg: dict) -> list[dict]:
 
 def write_library(items: list[dict]) -> Path:
     done = sum(it["exists"] for it in items)
-    parts = [f"<!doctype html><meta charset='utf-8'><title>Referinte</title><style>{CSS}</style>",
-             f"<h1>Imagini de referinta ({done}/{len(items)} facute)</h1>",
-             "<p>Le faci o singura data, cu <b>Nano Banana Pro</b>. Incepi cu <code>hero.png</code>: genereaza "
-             "variante pana iti place eroul, el devine mascota canalului. Personajele: orice forma, fundal alb. "
-             "Decorurile: alegi <b>9:16</b>. Salvezi in <code>assets/library/</code> cu numele exact de mai jos. "
-             "Pentru acelasi stil, ataseaza <code>hero.png</code> ca referinta de stil la celelalte "
-             "(la <code>crowd.png</code> doar pentru stil, nu copia personajele).</p>"]
+    parts = [f"<!doctype html><meta charset='utf-8'><title>References</title><style>{CSS}</style>",
+             f"<h1>Reference images ({done}/{len(items)} done)</h1>",
+             "<p>You make them once, with <b>Nano Banana Pro</b>. Start with <code>hero.png</code>: generate "
+             "variants until you like the hero; it becomes the channel's mascot. Characters: any aspect ratio, "
+             "white background. Sets: choose <b>9:16</b>. Save them in <code>assets/library/</code> under the "
+             "exact names below. For a consistent style, attach <code>hero.png</code> as a style reference to the "
+             "others (to <code>crowd.png</code> for the style only: don't copy the characters).</p>"]
     for i, it in enumerate(items):
-        state = "&#10003; facut" if it["exists"] else "<span class='miss'>lipseste</span>"
-        attach = (f"<div>Ataseaza <code>{it['attach']}</code> (acelasi loc, alta lumina)</div>"
+        state = "&#10003; done" if it["exists"] else "<span class='miss'>missing</span>"
+        attach = (f"<div>Attach <code>{it['attach']}</code> (same place, different lighting)</div>"
                   if it["attach"] else "")
         parts.append(f"<div class='card'><b>{it['file']}</b> <span class='meta'>{it['kind']} &middot; {state}</span>"
                      f"{attach}<textarea readonly id='r{i}'>{html.escape(it['prompt'])}</textarea>"
-                     f"<button onclick=\"cp('r{i}')\">Copiaza</button></div>")
+                     f"<button onclick=\"cp('r{i}')\">Copy</button></div>")
     parts.append(COPY_JS)
     path = LIBRARY / "reference_prompts.html"
     path.write_text("\n".join(parts), encoding="utf-8")
@@ -118,25 +118,25 @@ button{margin:4px 0 10px;padding:4px 12px;cursor:pointer}.miss{color:#b3261e}cod
 def write(items: list[dict], title: str, out_dir: Path) -> Path:
     (out_dir / "shot_prompts.json").write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
     missing = sorted({m for it in items for m in it["missing_references"]})
-    parts = [f"<!doctype html><meta charset='utf-8'><title>Cadre: {html.escape(title)}</title><style>{CSS}</style>",
+    parts = [f"<!doctype html><meta charset='utf-8'><title>Shots: {html.escape(title)}</title><style>{CSS}</style>",
              f"<h1>{html.escape(title)}</h1>",
-             "<p>Pentru fiecare cadru: 1) copiezi promptul de imagine in AI Studio / Nano Banana, atasezi "
-             "referintele, salvezi imaginea aleasa cu numele din <code>keyframes/</code>. 2) Dai imaginea + promptul "
-             "video la Kling si salvezi clipul cu numele din <code>clips/</code>. 3) <code>python run.py assemble "
-             "&lt;slug&gt;</code>. Un cadru fara clip apare ca imagine cu zoom lent.</p>"]
+             "<p>For each shot: 1) copy the image prompt into AI Studio / Nano Banana, attach the "
+             "references, and save the image you pick under its name in <code>keyframes/</code>. 2) Give the image "
+             "+ the video prompt to Kling and save the clip under its name in <code>clips/</code>. 3) <code>python "
+             "run.py assemble &lt;slug&gt;</code>. A shot with no clip is shown as its image with a slow zoom.</p>"]
     if missing:
-        parts.append(f"<p class='miss'>Lipsesc referinte in assets/library/: {', '.join(missing)}</p>")
+        parts.append(f"<p class='miss'>Missing references in assets/library/: {', '.join(missing)}</p>")
     for i, it in enumerate(items):
         refs = "".join(f"<li class='{'miss' if Path(r).name in it['missing_references'] else ''}'>{r}</li>"
                        for r in it["references"])
         parts.append(
             f"<div class='card'><b>#{it['shot']}</b> <span class='meta'>{it['start']:.2f}-{it['end']:.2f}s "
             f"({it['duration']:.2f}s)</span><p><i>{html.escape(it['narration'])}</i></p>"
-            f"<b>Imagine</b> &rarr; <code>{it['keyframe']}</code><textarea readonly id='i{i}'>"
-            f"{html.escape(it['image_prompt'])}</textarea><button onclick=\"cp('i{i}')\">Copiaza</button>"
-            f"<div class='meta'>Referinte de atasat:</div><ul>{refs}</ul>"
+            f"<b>Image</b> &rarr; <code>{it['keyframe']}</code><textarea readonly id='i{i}'>"
+            f"{html.escape(it['image_prompt'])}</textarea><button onclick=\"cp('i{i}')\">Copy</button>"
+            f"<div class='meta'>References to attach:</div><ul>{refs}</ul>"
             f"<b>Video</b> &rarr; <code>{it['clip']}</code><textarea readonly id='v{i}'>"
-            f"{html.escape(it['video_prompt'])}</textarea><button onclick=\"cp('v{i}')\">Copiaza</button></div>")
+            f"{html.escape(it['video_prompt'])}</textarea><button onclick=\"cp('v{i}')\">Copy</button></div>")
     parts.append(COPY_JS)
     path = out_dir / "shot_prompts.html"
     path.write_text("\n".join(parts), encoding="utf-8")

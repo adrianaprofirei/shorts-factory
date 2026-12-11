@@ -27,20 +27,20 @@ def check_render(render: Path, audio_total: float, cfg: dict) -> list[str]:
     issues = []
     vs = video_stream(render)
     if not vs:
-        return ["Fisierul de la animator nu are pista video."]
+        return ["The animator's file has no video track."]
     d = duration(render)
     tol = 0.5
     if d < audio_total - tol:
-        issues.append(f"Render-ul are {d:.2f}s, audio-ul {audio_total:.2f}s: lipsesc {audio_total - d:.2f}s "
-                      "(ultimul cadru va fi inghetat).")
+        issues.append(f"The render is {d:.2f}s, the audio {audio_total:.2f}s: {audio_total - d:.2f}s missing "
+                      "(the last frame will be frozen).")
     if d > audio_total + 2:
-        issues.append(f"Render-ul e mai lung cu {d - audio_total:.2f}s; se taie automat la final.")
+        issues.append(f"The render is {d - audio_total:.2f}s longer; the end is cut automatically.")
     w, h = int(vs.get("width", 0)), int(vs.get("height", 0))
     v = cfg["video"]
     if (w, h) != (v["width"], v["height"]):
-        issues.append(f"Rezolutie livrata {w}x{h}, ceruta {v['width']}x{v['height']} (se adapteaza automat).")
+        issues.append(f"Delivered resolution {w}x{h}, requested {v['width']}x{v['height']} (adapted automatically).")
     if fps_of(vs) + 0.5 < v["fps"]:
-        issues.append(f"Render la {fps_of(vs):.1f} fps, sub {v['fps']} fps cerut.")
+        issues.append(f"Render at {fps_of(vs):.1f} fps, below the requested {v['fps']} fps.")
     return issues
 
 
@@ -50,38 +50,38 @@ def check_final(final: Path, expected_total: float, script: dict, cfg: dict) -> 
     vs = video_stream(final)
     d = duration(final)
     if not vs:
-        errors.append("Video-ul final nu are pista video.")
+        errors.append("The final video has no video track.")
     else:
         if (int(vs["width"]), int(vs["height"])) != (v["width"], v["height"]):
-            errors.append(f"Rezolutie {vs['width']}x{vs['height']}, trebuie {v['width']}x{v['height']}.")
+            errors.append(f"Resolution {vs['width']}x{vs['height']}, must be {v['width']}x{v['height']}.")
         if abs(fps_of(vs) - v["fps"]) > 0.5:
-            errors.append(f"FPS {fps_of(vs):.2f}, trebuie {v['fps']}.")
+            errors.append(f"FPS {fps_of(vs):.2f}, must be {v['fps']}.")
     if abs(d - expected_total) > q["duration_tolerance_s"]:
-        errors.append(f"Durata {d:.2f}s difera de audio ({expected_total:.2f}s).")
+        errors.append(f"Duration {d:.2f}s differs from the audio ({expected_total:.2f}s).")
     if d > q["max_duration_s"]:
-        errors.append(f"Durata {d:.1f}s peste maximul de {q['max_duration_s']}s.")
+        errors.append(f"Duration {d:.1f}s is over the maximum of {q['max_duration_s']}s.")
     if d < q["min_duration_s"]:
-        warnings.append(f"Durata {d:.1f}s e foarte scurta.")
+        warnings.append(f"Duration {d:.1f}s is very short.")
 
     blacks = black_segments(final)
     if any(s < 0.2 for s, _ in blacks):
-        errors.append("Video-ul incepe cu negru (pierzi hook-ul).")
+        errors.append("The video starts on black (you lose the hook).")
     if blacks:
-        warnings.append(f"Segmente negre: {[(round(s, 2), round(e, 2)) for s, e in blacks]}")
+        warnings.append(f"Black segments: {[(round(s, 2), round(e, 2)) for s, e in blacks]}")
     silences = [(s, e) for s, e in silent_segments(final) if e is None or e < d - 0.3]
     if silences:
-        warnings.append(f"Pauze de liniste in mijloc: {[(round(s, 2), e and round(e, 2)) for s, e in silences]}")
+        warnings.append(f"Silent gaps in the middle: {[(round(s, 2), e and round(e, 2)) for s, e in silences]}")
 
     m = loudness(final, a["target_lufs"], a["true_peak_db"])
     lufs, tp = float(m["input_i"]), float(m["input_tp"])
     if abs(lufs - a["target_lufs"]) > q["lufs_tolerance"]:
-        warnings.append(f"Loudness {lufs:.1f} LUFS (tinta {a['target_lufs']}).")
+        warnings.append(f"Loudness {lufs:.1f} LUFS (target {a['target_lufs']}).")
     if tp > a["true_peak_db"] + 0.5:
-        warnings.append(f"True peak {tp:.1f} dB peste {a['true_peak_db']} dB.")
+        warnings.append(f"True peak {tp:.1f} dB, above {a['true_peak_db']} dB.")
 
     title = script.get("title", "")
     if len(title) > 100:
-        errors.append("Titlul depaseste 100 de caractere (limita YouTube).")
+        errors.append("The title is over 100 characters (the YouTube limit).")
     errors += [f"Script: {e}" for e in script.get("_validation", {}).get("errors", [])]
 
     return {"ok": not errors, "errors": errors, "warnings": warnings,
